@@ -177,6 +177,10 @@ QA         the frames you will capture (each state, 1x and 2x crops) and what ea
 - A low camera makes up-facing surfaces backlit; compute the light in a view space tilted ~25 deg toward a top view.
 - Variables named like the engine's buffers (`sr`, `sg`) shadowed later in the same function by `const` throw a TDZ
   error ("Cannot access 'sr' before initialization"): give buffers long names.
+- Anything painted on the background (a light's halo, a vignette) vanishes if the trail canvas is composited after
+  it: the trail canvas is opaque black (washed with black every frame), so it covers the background completely.
+  Order: background, trail canvas, then halos (`lighter`), then the static glyphs, then glow. Measure the pixels
+  around the light if a halo "does nothing".
 - Headless screenshots: wait for fonts and a few frames; capture at deviceScaleFactor 2 for review; Playwright MCP on
   macOS can return stale frames from a background window: read `canvas.toDataURL()` or use a fresh browser.
 - Third-party ASCII code: check the licence before reading or reusing it (one popular repo forbids use with AI tools);

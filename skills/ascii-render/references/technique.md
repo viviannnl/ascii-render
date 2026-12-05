@@ -89,7 +89,8 @@ template for far ones, never by resampling.
 - Background: a gradient fill, then glyphs. A dark, slightly coloured background (`#05030b` -> `#1a1036`) beats pure
   black.
 - Trails: moving glyphs are drawn on a second canvas that is washed with `rgba(0,0,0,0.55)` each frame, then composited
-  under the static glyphs.
+  under the static glyphs. That canvas is opaque black, so it hides the background: paint halos AFTER it, before the
+  static glyphs.
 - Glyphs: `fillText` per cell, centred in the cell, colour clamped to 0..255.
 - Glow: copy the frame into a canvas at 1/3 size with `filter: blur(1.5px)`, then that into 1/9 size with `blur(2px)`,
   draw both back over the frame with `globalCompositeOperation = 'lighter'` at alpha 0.75 and 0.8. Bright glyphs bloom,
