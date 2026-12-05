@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: fix-noisy-ascii-renderer
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  ascii.html, still one file with the same sphere, cube and floor, renders them so each is clearly recognisable:
+  clean silhouettes, smooth shading, objects separated from the floor by colour or value, no random-letter noise, no
+  console errors, still animating.

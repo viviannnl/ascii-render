@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: rotating-torus-page
+expected_outcome: |
+  index.html opens with no console errors and shows a rotating torus made of coloured monospace characters that fills
+  the window. The torus reads as a 3D shape: a smooth light-to-dark gradient across its surface, a clean silhouette,
+  the hole visible, no random-letter noise, a dark tinted background, some glow.

@@ -1,0 +1,67 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>ASCII scene</title>
+<style>
+  html,body{margin:0;height:100%;background:#000;overflow:hidden}
+  pre{margin:0;font:10px/10px monospace;color:#9f9;white-space:pre}
+</style>
+</head>
+<body>
+<pre id="out"></pre>
+<script>
+// Simple ASCII ray marcher: a sphere, a cube and a floor.
+const RAMP = " .'`^\",:;Il!i><~+_-?][}{1)(|\\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$";
+const out = document.getElementById('out');
+let cols, rows;
+function size() { cols = Math.floor(innerWidth / 6); rows = Math.floor(innerHeight / 10); }
+size(); addEventListener('resize', size);
+
+function sdSphere(p, c, r) { return Math.hypot(p[0]-c[0], p[1]-c[1], p[2]-c[2]) - r; }
+function sdBox(p, c, b) {
+  const q = [Math.abs(p[0]-c[0])-b, Math.abs(p[1]-c[1])-b, Math.abs(p[2]-c[2])-b];
+  const o = Math.hypot(Math.max(q[0],0), Math.max(q[1],0), Math.max(q[2],0));
+  return o + Math.min(Math.max(q[0], Math.max(q[1], q[2])), 0);
+}
+function rotY(p, a) { const c = Math.cos(a), s = Math.sin(a); return [c*p[0]+s*p[2], p[1], -s*p[0]+c*p[2]]; }
+let T = 0;
+function map(p) {
+  const s = sdSphere(p, [-1.2, 0.9, 0], 0.9);
+  const b = sdBox(rotY([p[0]-1.3, p[1]-0.7, p[2]], T), [0, 0, 0], 0.7);
+  const f = p[1];
+  return Math.min(s, b, f);
+}
+function normal(p) {
+  const e = 0.01, d = map(p);
+  return [map([p[0]+e,p[1],p[2]])-d, map([p[0],p[1]+e,p[2]])-d, map([p[0],p[1],p[2]+e])-d];
+}
+function frame(t) {
+  T = t / 1000;
+  const L = [0.6, 0.8, -0.4]; const ll = Math.hypot(...L);
+  let s = '';
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      const u = (x / cols - 0.5) * 2 * (cols * 6) / (rows * 10), v = -(y / rows - 0.5) * 2;
+      let ro = [0, 1.6, -5], rd = [u, v - 0.15, 1.5]; const rl = Math.hypot(...rd); rd = rd.map(k => k / rl);
+      let d = 0, hit = false;
+      for (let i = 0; i < 64; i++) {
+        const p = [ro[0]+rd[0]*d, ro[1]+rd[1]*d, ro[2]+rd[2]*d];
+        const h = map(p); if (h < 0.001) { hit = true; break; } d += h; if (d > 30) break;
+      }
+      if (!hit) { s += ' '; continue; }
+      const p = [ro[0]+rd[0]*d, ro[1]+rd[1]*d, ro[2]+rd[2]*d];
+      const n = normal(p); const nl = Math.hypot(...n);
+      let b = Math.max(0, (n[0]*L[0]+n[1]*L[1]+n[2]*L[2]) / (nl*ll));
+      b = b * 0.8 + Math.random() * 0.2; // texture
+      s += RAMP[Math.min(RAMP.length - 1, Math.floor(b * RAMP.length))];
+    }
+    s += '\n';
+  }
+  out.textContent = s;
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
