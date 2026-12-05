@@ -15,3 +15,8 @@ licence that allows it. Check before reading a repo: one popular ASCII repositor
 
 Basic brightness-ramp demos (many "ASCII three.js" repos and hero templates) render worse than a tuned brightness +
 shape renderer; they are not worth studying beyond setup.
+
+Related, not ASCII: **pixelcore** (github.com/xikhar/pixelcore, MIT), a pixel-art skill with a WebGL2 engine. Its
+motion map and boil thresholds, debug views per operator, approved-state / revert discipline and critic passes
+inspired `scripts/motion-map.mjs` and the workflow's last steps. Its rule "never draw a halo, glow only through
+bloom" is for pixel art over moving layers; on a still, dark ASCII background a drawn halo under the glyphs works.

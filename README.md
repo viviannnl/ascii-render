@@ -48,6 +48,8 @@ skills/ascii-render/
 │   ├── palette.md           colour on a dark ASCII canvas; fixing "X blends in"
 │   ├── integration.md       ASCII as a style of an existing Three.js page
 │   └── prior-art.md         what each reference project is good for, and its licence
+├── scripts/
+│   └── motion-map.mjs       heat map of what changes per frame: tells boil (flicker) from motion
 ├── assets/
 │   ├── ascii-kit.js         the engine
 │   ├── demo.html            a turning tree, two gift boxes and stars, using only the kit

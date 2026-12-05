@@ -132,6 +132,31 @@ QA         the frames you will capture (each state, 1x and 2x crops) and what ea
    regress silently.
 6. **Performance.** Measure fps in the live loop. The cost is samples (projection) + cells (resolve) + glyphs
    (fillText): ~80 k samples and ~10 k cells run at 60 fps on a laptop; a headless browser reads 2-3x slower.
+7. **Boil check.** `node scripts/motion-map.mjs <url> --out map.png` records ~3 s of the live canvas and prints how
+   much changes per frame plus a heat map. Boil (random flicker inside surfaces) shows as cell-sized blocks full of
+   hot strokes; real motion (snow, trails, a turning camera) as thin hot paths. Measured: a brightness ramp with
+   `Math.random` noise scored 59 % flickering blocks (BOIL); the shipped tree and a skill-built renderer scored 0 %.
+   Run it after every change to lighting, sampling or the glyph picker.
+8. **Debug views.** Give the renderer `?view=value | depth | type | edge`: the sub-cell brightness (what the glyph
+   picker is fed), the front depth, the typed layers, and which cells took the fill ramp vs shape matching (grey /
+   cyan / orange). When a frame looks wrong, the views say which step is wrong: speckle in `value` is sampling or
+   lighting, a gift speckled with surface in `type` is the type share, cyan inside a surface in `edge` is
+   `splitEdge`. Fix the earliest step that is wrong.
+
+### Keep what is better, revert what is worse
+
+- **Keep an approved state.** When the user (or you, clearly) prefers a frame, snapshot the files and its captures
+  (`approved/v03/`), shot at fixed cameras and times (seeded randomness and a `?still` / `?t=` freeze make the same
+  URL give the same picture).
+- **Every change is judged against the approved state, not the last attempt**: the same crops side by side. Promote
+  it only when it is better region by region, not merely different or better on one number.
+- **A change that makes things worse is reverted at once**, even if it fixed what it aimed at; never stack a fix on
+  a regression. Copy the approved files back and try another approach.
+- **A critic pass** before showing the user: a fresh agent (no stake in the work) gets the brief, the approved and
+  the new captures (normal + debug views, 2x crops), and scores glyph quality, shading, colour separation and motion
+  0-100 with one finding per line (evidence: a crop; a target). Fix blockers first, one finding per iteration.
+- **The user's eye decides.** In the eval that tested this skill, the user preferred the smooth, shaded version on
+  every task, including two where the reviewing agent had judged a clip-art version "more legible".
 
 ## 5. Tells (ban list), each with the fix that worked
 
@@ -181,6 +206,9 @@ QA         the frames you will capture (each state, 1x and 2x crops) and what ea
   it: the trail canvas is opaque black (washed with black every frame), so it covers the background completely.
   Order: background, trail canvas, then halos (`lighter`), then the static glyphs, then glow. Measure the pixels
   around the light if a halo "does nothing".
+- `Math.random` for stars, twinkle phases or sample jitter makes every reload and every resize a different picture,
+  so before / after pairs differ in places nothing changed. Use a seeded generator (mulberry32), and store star
+  positions as fractions of the screen so a resize keeps them in place.
 - Headless screenshots: wait for fonts and a few frames; capture at deviceScaleFactor 2 for review; Playwright MCP on
   macOS can return stale frames from a background window: read `canvas.toDataURL()` or use a fresh browser.
 - Third-party ASCII code: check the licence before reading or reusing it (one popular repo forbids use with AI tools);
@@ -194,3 +222,4 @@ QA         the frames you will capture (each state, 1x and 2x crops) and what ea
 | `references/palette.md` | choosing colours on a dark ASCII canvas, fixing objects that blend in |
 | `references/integration.md` | sampling a Three.js scene, sharing its camera for seamless style cuts, overlay canvas, state sync, testing |
 | `references/prior-art.md` | the public work this builds on, what each is good for, licences |
+| `scripts/motion-map.mjs` | the boil check: per-frame change, flickering blocks, heat map (needs Playwright) |
